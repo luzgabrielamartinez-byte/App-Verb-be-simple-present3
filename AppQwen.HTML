@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verb To Be - Quiz Interactivo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #333;
+  }
+  
+  .container {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 650px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 25px 30px;
+    text-align: center;
+  }
+  
+  .header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 5px;
+  }
+  
+  .header p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+  
+  .content {
+    padding: 30px;
+  }
+  
+  /* Pantalla de inicio */
+  .start-screen {
+    text-align: center;
+  }
+  
+  .start-screen h2 {
+    color: #764ba2;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+  }
+  
+  .start-screen p {
+    margin-bottom: 12px;
+    line-height: 1.6;
+    color: #555;
+  }
+  
+  .start-screen ul {
+    text-align: left;
+    margin: 20px 0;
+    padding-left: 25px;
+    color: #555;
+    line-height: 1.8;
+  }
+  
+  .btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-weight: 600;
+    margin-top: 15px;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+  }
+  
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  /* Quiz */
+  .quiz-screen { display: none; }
+  
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #555;
+    font-size: 0.95rem;
+  }
+  
+  .progress-bar-container {
+    width: 100%;
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  
+  .timer-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+  
+  .timer-circle {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: conic-gradient(#667eea var(--progress, 100%), #e0e0e0 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  
+  .timer-circle::before {
+    content: '';
+    position: absolute;
+    width: 58px;
+    height: 58px;
+    background: #fff;
+    border-radius: 50%;
+  }
+  
+  .timer-number {
+    position: relative;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #764ba2;
+    z-index: 1;
+  }
+  
+  .timer-number.warning { color: #e74c3c; }
+  
+  .question-box {
+    background: #f8f9ff;
+    border-left: 5px solid #764ba2;
+    padding: 20px 25px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: #333;
+  }
+  
+  .blank {
+    display: inline-block;
+    min-width: 60px;
+    border-bottom: 3px dashed #764ba2;
+    margin: 0 5px;
+    text-align: center;
+    color: #764ba2;
+    font-weight: 700;
+  }
+  
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  
+  .option-btn {
+    background: #fff;
+    border: 2px solid #d0d5e8;
+    padding: 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #555;
+    transition: all 0.2s;
+  }
+  
+  .option-btn:hover:not(:disabled) {
+    border-color: #764ba2;
+    background: #f0f0ff;
+    transform: translateY(-2px);
+  }
+  
+  .option-btn.correct {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+    animation: pulse 0.5s;
+  }
+  
+  .option-btn.incorrect {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+  
+  .option-btn:disabled {
+    cursor: not-allowed;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  
+  .feedback {
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-weight: 500;
+    display: none;
+    animation: slideIn 0.3s;
+  }
+  
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .feedback.correct {
+    background: #d4edda;
+    color: #155724;
+    border-left: 4px solid #28a745;
+    display: block;
+  }
+  
+  .feedback.incorrect {
+    background: #f8d7da;
+    color: #721c24;
+    border-left: 4px solid #dc3545;
+    display: block;
+  }
+  
+  .feedback.timeout {
+    background: #fff3cd;
+    color: #856404;
+    border-left: 4px solid #ffc107;
+    display: block;
+  }
+  
+  .next-btn {
+    display: none;
+    width: 100%;
+  }
+  
+  .next-btn.show { display: block; }
+  
+  /* Pantalla final */
+  .result-screen {
+    display: none;
+    text-align: center;
+  }
+  
+  .result-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+  }
+  
+  .result-screen h2 {
+    color: #764ba2;
+    margin-bottom: 10px;
+    font-size: 1.8rem;
+  }
+  
+  .score-display {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #667eea;
+    margin: 20px 0;
+  }
+  
+  .score-display span {
+    font-size: 1.5rem;
+    color: #999;
+  }
+  
+  .level-badge {
+    display: inline-block;
+    padding: 10px 25px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 15px 0;
+    color: #fff;
+  }
+  
+  .level-inicial { background: #dc3545; }
+  .level-desarrollo { background: #fd7e14; }
+  .level-competente { background: #17a2b8; }
+  .level-destacado { background: #28a745; }
+  
+  .result-message {
+    background: #f8f9ff;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    color: #555;
+    line-height: 1.6;
+  }
+  
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+  
+  .stat-box {
+    background: #f8f9ff;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #764ba2;
+  }
+  
+  .stat-label {
+    font-size: 0.85rem;
+    color: #777;
+    margin-top: 5px;
+  }
+  
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.4rem; }
+    .content { padding: 20px; }
+    .question-box { font-size: 1rem; padding: 15px; }
+    .option-btn { padding: 14px 8px; font-size: 1rem; }
+    .score-display { font-size: 2.5rem; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📘 The Verb "To Be"</h1>
+    <p>Present Simple · Quiz Interactivo</p>
+  </div>
+  
+  <div class="content">
+    <!-- Pantalla de inicio -->
+    <div class="start-screen" id="startScreen">
+      <h2>¡Bienvenido(a)!</h2>
+      <p>Repasa la conjugación del verbo <strong>"to be"</strong> en presente simple.</p>
+      <ul>
+        <li>📝 10 oraciones para completar</li>
+        <li>⏱️ 15 segundos por pregunta</li>
+        <li>✅ Retroalimentación inmediata</li>
+        <li>🏆 Descubre tu nivel al final</li>
+      </ul>
+      <button class="btn" onclick="startQuiz()">Comenzar Quiz</button>
+    </div>
+    
+    <!-- Pantalla de quiz -->
+    <div class="quiz-screen" id="quizScreen">
+      <div class="progress-info">
+        <span id="questionCounter">Pregunta 1 de 10</span>
+        <span id="scoreCounter">Puntaje: 0</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      
+      <div class="timer-container">
+        <div class="timer-circle" id="timerCircle">
+          <span class="timer-number" id="timerNumber">15</span>
+        </div>
+      </div>
+      
+      <div class="question-box" id="questionBox"></div>
+      
+      <div class="options" id="optionsContainer">
+        <button class="option-btn" data-value="am" onclick="selectAnswer('am')">am</button>
+        <button class="option-btn" data-value="is" onclick="selectAnswer('is')">is</button>
+        <button class="option-btn" data-value="are" onclick="selectAnswer('are')">are</button>
+      </div>
+      
+      <div class="feedback" id="feedback"></div>
+      
+      <button class="btn next-btn" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+    
+    <!-- Pantalla de resultados -->
+    <div class="result-screen" id="resultScreen">
+      <div class="result-icon" id="resultIcon">🎉</div>
+      <h2 id="resultTitle">¡Quiz Completado!</h2>
+      <div class="score-display"><span id="finalScore">0</span><span> / 10</span></div>
+      <div class="level-badge" id="levelBadge">Nivel</div>
+      <div class="result-message" id="resultMessage"></div>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-number" id="correctCount">0</div>
+          <div class="stat-label">Correctas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="incorrectCount">0</div>
+          <div class="stat-label">Incorrectas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="percentScore">0%</div>
+          <div class="stat-label">Porcentaje</div>
+        </div>
+      </div>
+      <button class="btn" onclick="restartQuiz()">🔄 Intentar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    { sentence: "I ___ a student at this school.", answer: "am", explanation: "Con el sujeto 'I' siempre se usa 'am'." },
+    { sentence: "She ___ my English teacher.", answer: "is", explanation: "Con 'she' (tercera persona singular) se usa 'is'." },
+    { sentence: "They ___ from Mexico City.", answer: "are", explanation: "Con 'they' (plural) se usa 'are'." },
+    { sentence: "He ___ very happy today.", answer: "is", explanation: "Con 'he' (tercera persona singular) se usa 'is'." },
+    { sentence: "We ___ in the classroom right now.", answer: "are", explanation: "Con 'we' (plural) se usa 'are'." },
+    { sentence: "You ___ my best friend.", answer: "are", explanation: "Con 'you' siempre se usa 'are', sea singular o plural." },
+    { sentence: "My dog ___ brown and white.", answer: "is", explanation: "'My dog' equivale a 'it' (singular), por eso se usa 'is'." },
+    { sentence: "The books ___ on the table.", answer: "are", explanation: "'The books' es plural (they), así que se usa 'are'." },
+    { sentence: "It ___ a sunny day.", answer: "is", explanation: "Con 'it' (tercera persona singular) se usa 'is'." },
+    { sentence: "My sister and I ___ students.", answer: "are", explanation: "'My sister and I' equivale a 'we' (plural), se usa 'are'." }
+  ];
+  
+  let currentQuestion = 0;
+  let score = 0;
+  let correctAnswers = 0;
+  let incorrectAnswers = 0;
+  let timer;
+  let timeLeft = 15;
+  let answered = false;
+  
+  function startQuiz() {
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('quizScreen').style.display = 'block';
+    loadQuestion();
+  }
+  
+  function loadQuestion() {
+    answered = false;
+    timeLeft = 15;
+    const q = questions[currentQuestion];
+    
+    // Actualizar contador y progreso
+    document.getElementById('questionCounter').textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+    document.getElementById('scoreCounter').textContent = `Puntaje: ${score}`;
+    document.getElementById('progressBar').style.width = `${(currentQuestion / questions.length) * 100}%`;
+    
+    // Mostrar pregunta con espacio en blanco
+    const parts = q.sentence.split('___');
+    document.getElementById('questionBox').innerHTML = `${parts[0]}<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>${parts[1]}`;
+    
+    // Resetear botones
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.classList.remove('correct', 'incorrect');
+      btn.disabled = false;
+    });
+    
+    // Ocultar feedback y botón siguiente
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('nextBtn').classList.remove('show');
+    
+    // Iniciar temporizador
+    startTimer();
+  }
+  
+  function startTimer() {
+    updateTimerDisplay();
+    timer = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        handleTimeout();
+      }
+    }, 1000);
+  }
+  
+  function updateTimerDisplay() {
+    const timerNumber = document.getElementById('timerNumber');
+    const timerCircle = document.getElementById('timerCircle');
+    timerNumber.textContent = timeLeft;
+    const progress = (timeLeft / 15) * 100;
+    timerCircle.style.setProperty('--progress', progress + '%');
+    
+    if (timeLeft <= 5) {
+      timerNumber.classList.add('warning');
+    } else {
+      timerNumber.classList.remove('warning');
+    }
+  }
+  
+  function handleTimeout() {
+    if (answered) return;
+    answered = true;
+    incorrectAnswers++;
+    
+    const q = questions[currentQuestion];
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.disabled = true;
+      if (btn.dataset.value === q.answer) btn.classList.add('correct');
+    });
+    
+    const feedback = document.getElementById('feedback');
+    feedback.className = 'feedback timeout';
+    feedback.innerHTML = `⏰ <strong>¡Se acabó el tiempo!</strong> La respuesta correcta era <strong>"${q.answer}"</strong>. ${q.explanation}`;
+    
+    // Mostrar espacio con la respuesta correcta
+    const parts = q.sentence.split('___');
+    document.getElementById('questionBox').innerHTML = `${parts[0]}<span class="blank" style="color:#28a745">${q.answer}</span>${parts[1]}`;
+    
+    document.getElementById('nextBtn').classList.add('show');
+  }
+  
+  function selectAnswer(selected) {
+    if (answered) return;
+    answered = true;
+    clearInterval(timer);
+    
+    const q = questions[currentQuestion];
+    const feedback = document.getElementById('feedback');
+    
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.disabled = true;
+      if (btn.dataset.value === q.answer) btn.classList.add('correct');
+      if (btn.dataset.value === selected && selected !== q.answer) btn.classList.add('incorrect');
+    });
+    
+    if (selected === q.answer) {
+      score++;
+      correctAnswers++;
+      feedback.className = 'feedback correct';
+      feedback.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      incorrectAnswers++;
+      feedback.className = 'feedback incorrect';
+      feedback.innerHTML = `❌ <strong>Incorrecto.</strong> La respuesta correcta era <strong>"${q.answer}"</strong>. ${q.explanation}`;
+    }
+    
+    // Mostrar espacio con la respuesta
+    const parts = q.sentence.split('___');
+    const color = selected === q.answer ? '#28a745' : '#dc3545';
+    document.getElementById('questionBox').innerHTML = `${parts[0]}<span class="blank" style="color:${color}">${q.answer}</span>${parts[1]}`;
+    
+    document.getElementById('scoreCounter').textContent = `Puntaje: ${score}`;
+    document.getElementById('nextBtn').classList.add('show');
+    
+    if (currentQuestion === questions.length - 1) {
+      document.getElementById('nextBtn').textContent = 'Ver Resultados 🏆';
+    }
+  }
+  
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      document.getElementById('nextBtn').textContent = 'Siguiente →';
+      loadQuestion();
+    } else {
+      showResults();
+    }
+  }
+  
+  function showResults() {
+    document.getElementById('quizScreen').style.display = 'none';
+    document.getElementById('resultScreen').style.display = 'block';
+    
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('correctCount').textContent = correctAnswers;
+    document.getElementById('incorrectCount').textContent = incorrectAnswers;
+    document.getElementById('percentScore').textContent = Math.round((score / questions.length) * 100) + '%';
+    
+    const badge = document.getElementById('levelBadge');
+    const icon = document.getElementById('resultIcon');
+    const title = document.getElementById('resultTitle');
+    const message = document.getElementById('resultMessage');
+    
+    let level, levelClass, iconText, titleText, messageText;
+    
+    if (score <= 3) {
+      level = "Nivel Inicial";
+      levelClass = "level-inicial";
+      iconText = "📚";
+      titleText = "¡Sigue practicando!";
+      messageText = "Estás en una etapa <strong>inicial</strong>. Es momento de repasar las reglas del verbo 'to be'. Recuerda: <strong>I → am</strong>, <strong>he/she/it → is</strong>, <strong>you/we/they → are</strong>. ¡No te desanimes, la práctica te ayudará a mejorar!";
+    } else if (score <= 6) {
+      level = "En Desarrollo";
+      levelClass = "level-desarrollo";
+      iconText = "🌱";
+      titleText = "¡Vas por buen camino!";
+      messageText = "Tu nivel está <strong>en desarrollo</strong>. Ya tienes una base, pero necesitas reforzar algunos casos. Repasa especialmente los sujetos plurales y la tercera persona singular. ¡Casi lo logras!";
+    } else if (score <= 8) {
+      level = "Competente";
+      levelClass = "level-competente";
+      iconText = "⭐";
+      titleText = "¡Muy bien hecho!";
+      messageText = "Tu nivel es <strong>competente</strong>. Demuestras un buen dominio del verbo 'to be' en presente simple. Sigue practicando para consolidar tu conocimiento y alcanzar la excelencia.";
+    } else {
+      level = "Destacado";
+      levelClass = "level-destacado";
+      iconText = "🏆";
+      titleText = "¡Excelente trabajo!";
+      messageText = "Tu nivel es <strong>destacado</strong>. ¡Felicidades! Dominas la conjugación del verbo 'to be' en presente simple. Puedes ayudar a tus compañeros y continuar con temas más avanzados. ¡Eres un crack!";
+    }
+    
+    badge.textContent = level;
+    badge.className = 'level-badge ' + levelClass;
+    icon.textContent = iconText;
+    title.textContent = titleText;
+    message.innerHTML = messageText;
+  }
+  
+  function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    correctAnswers = 0;
+    incorrectAnswers = 0;
+    document.getElementById('resultScreen').style.display = 'none';
+    document.getElementById('quizScreen').style.display = 'block';
+    document.getElementById('nextBtn').textContent = 'Siguiente →';
+    loadQuestion();
+  }
+</script>
+</body>
+</html>
